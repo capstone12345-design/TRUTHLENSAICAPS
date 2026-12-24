@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TruthLensAI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: white;
+            background: linear-gradient(120deg, #080d20, #21143b);
+        }
+
+        header {
+            padding: 20px;
+            color: #c9b5ff;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .heading {
+            text-align: center;
+            padding: 55px 15px 25px;
+        }
+
+        h1 {
+            font-size: 65px;
+            margin: 15px 0;
+            font-weight: 900;
+            background: linear-gradient(to right, white, #ad8cff);
+            color: transparent;
+            background-clip: text;
+        }
+
+        .heading p {
+            color: #c0bad4;
+            font-size: 18px;
+        }
+
+        .upload-box {
+            width: 75%;
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 30px;
+            text-align: center;
+            background: #171c38;
+            border: 1px solid #66549c;
+            border-radius: 18px;
+        }
+
+        .image-area {
+            padding: 45px 15px;
+            border: 2px dashed #8b70d1;
+            border-radius: 15px;
+            background: #211e43;
+        }
+
+        input {
+            margin-top: 20px;
+            color: white;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            background: linear-gradient(to right, #5759ed, #873ee0);
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .how {
+            width: 85%;
+            max-width: 900px;
+            margin: 55px auto;
+        }
+
+        .steps {
+            display: flex;
+            gap: 15px;
+        }
+
+        .step {
+            flex: 1;
+            padding: 20px;
+            background: #171c38;
+            border: 1px solid #51477e;
+            border-radius: 12px;
+        }
+
+        .step p {
+            color: #c0bad4;
+        }
+
+        .disclaimer {
+            width: 80%;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 18px;
+            background: #29204a;
+            border-left: 4px solid #a98bff;
+            color: #ddd6f4;
+            line-height: 1.6;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: #aaa1c5;
+        }
+
+        @media (max-width: 650px) {
+            h1 { font-size: 43px; }
+            .upload-box { width: 82%; padding: 20px; }
+            .steps { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>TRUTHLENSAI | IMAGE DETECTION</header>
+
+    <div class="heading">
+        <p>AI POWERED IMAGE ANALYSIS</p>
+        <h1>TruthLensAI</h1>
+        <p>Check whether an image is real or AI generated.</p>
+    </div>
+
+    <div class="upload-box">
+        <h2>Upload Image</h2>
+
+        <!-- The image is sent to our Python AI model -->
+        <form action="https://YOUR-RENDER-LINK.onrender.com/analyze"
+              method="POST" enctype="multipart/form-data">
+
+            <div class="image-area">
+                <h2>Choose an Image</h2>
+                <p>Select an image from your computer</p>
+                <input type="file" name="image"
+                       accept="image/png,image/jpeg,image/webp" required>
+            </div>
+
+            <button type="submit">Scan Image</button>
+        </form>
+    </div>
+
+    <div class="how">
+        <h2>How It Works</h2>
+
+        <div class="steps">
+            <div class="step">
+                <h3>1. Upload</h3>
+                <p>Choose an image from your device.</p>
+            </div>
+
+            <div class="step">
+                <h3>2. Scan</h3>
+                <p>The AI model examines the uploaded image.</p>
+            </div>
+
+            <div class="step">
+                <h3>3. Result</h3>
+                <p>See whether the image is predicted as real or fake.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="disclaimer">
+        <b>Disclaimer:</b> TruthLensAI is a student AI project.
+        The results are predictions made by an AI model and may not
+        always be correct. The website can make mistakes, especially
+        with edited or compressed images.
+    </div>
+
+    <footer>TruthLensAI | Class 12 AI Project</footer>
+
+</body>
+</html>
