@@ -1,191 +1,139 @@
-from flask import Flask, request, render_template_string
+import streamlit as st
 from transformers import pipeline
 from PIL import Image
-from io import BytesIO
-import base64
 
-app = Flask(__name__)
+# Page settings
+st.set_page_config(
+    page_title="TruthLensAI",
+    page_icon="🔍",
+    layout="wide"
+)
 
-# This is the pretrained AI model used for image detection.
-model_name = "Smogy/SMOGY-Ai-images-detector"
+# Website design
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(120deg, #080d20, #21143b);
+    color: white;
+}
+h1 {
+    text-align: center;
+    font-size: 65px !important;
+    font-weight: 900;
+    color: #c5a5ff;
+}
+h2, h3 {
+    color: #d7c5ff;
+}
+</style>
+""", unsafe_allow_html=True)
 
-# The model will load when the first image is scanned.
-model = None
+# Website heading
+st.markdown("<h1>TruthLensAI</h1>", unsafe_allow_html=True)
 
+st.markdown(
+    "<h3 style='text-align:center'>AI POWERED IMAGE DETECTION</h3>",
+    unsafe_allow_html=True
+)
 
+st.write(
+    "Upload an image to check whether it is AI generated or real."
+)
+
+# Load the AI model
+@st.cache_resource
 def load_model():
-    global model
+    return pipeline(
+        "image-classification",
+        model="Smogy/SMOGY-Ai-images-detector"
+    )
 
-    if model is None:
-        model = pipeline(
-            "image-classification",
-            model=model_name
-        )
+# Upload image
+st.subheader("📤 Upload Image")
 
-    return model
+uploaded_image = st.file_uploader(
+    "Choose an image or drag and drop it here",
+    type=["jpg", "jpeg", "png", "webp"]
+)
 
+if uploaded_image is not None:
 
-# This page displays the scan result.
-result_page = """
-<!DOCTYPE html>
-<html>
-<head>
-    <title>TruthLensAI Result</title>
-    <style>
-        body {
-            background: linear-gradient(120deg, #080d20, #21143b);
-            color: white;
-            font-family: Arial;
-            text-align: center;
-            padding: 40px 15px;
-        }
+    image = Image.open(uploaded_image).convert("RGB")
 
-        .box {
-            max-width: 650px;
-            margin: 30px auto;
-            padding: 30px;
-            background: #171c38;
-            border: 1px solid #66549c;
-            border-radius: 18px;
-        }
+    st.image(image, caption="Uploaded Image", width=400)
 
-        h1 {
-            font-size: 65px;
-            color: #b99aff;
-        }
+    if st.button("🔍 Analyze Image"):
 
-        .real {
-            color: #36e68b;
-            font-size: 85px;
-            font-weight: bold;
-        }
+        with st.spinner("AI is analyzing your image..."):
 
-        .fake {
-            color: #ff5268;
-            font-size: 85px;
-            font-weight: bold;
-        }
+            try:
+                model = load_model()
 
-        .confidence {
-            font-size: 24px;
-        }
+                predictions = model(image)
 
-        img {
-            max-width: 90%;
-            max-height: 300px;
-            margin: 20px;
-            border-radius: 12px;
-        }
+                # Get the highest model prediction
+                best_result = max(
+                    predictions,
+                    key=lambda x: x["score"]
+                )
 
-        a {
-            display: inline-block;
-            padding: 13px 25px;
-            background: #6555e9;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-        }
+                label = best_result["label"].lower()
+                confidence = best_result["score"] * 100
 
-        p { color: #c0bad4; }
-    </style>
-</head>
+                # Display the result
+                if label == "artificial":
 
-<body>
-    <div class="box">
-        <h1>TruthLensAI</h1>
-        <h2>SCAN RESULT</h2>
+                    st.markdown(
+                        "<h1 style='color:#ff4242'>FAKE</h1>",
+                        unsafe_allow_html=True
+                    )
 
-        {% if error %}
-            <h2>{{ error }}</h2>
-        {% else %}
-            <div class="{{ 'real' if result == 'REAL' else 'fake' }}">
-                {{ result }}
-            </div>
+                elif label == "human":
 
-            <p class="confidence">
-                Confidence: {{ confidence }}%
-            </p>
+                    st.markdown(
+                        "<h1 style='color:#35e889'>REAL</h1>",
+                        unsafe_allow_html=True
+                    )
 
-            <img src="data:image/jpeg;base64,{{ photo }}" alt="Uploaded image">
-        {% endif %}
+                else:
+                    st.warning("Unknown model result.")
+                    st.stop()
 
-        <br><br>
-        <a href="https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPOSITORY/">
-            Scan Another Image
-        </a>
+                st.subheader("Prediction Confidence")
 
-        <p>Disclaimer: AI predictions can sometimes be incorrect.</p>
-    </div>
-</body>
-</html>
-"""
+                st.progress(int(confidence))
+                st.write(f"Confidence: {confidence:.2f}%")
 
+            except Exception as error:
+                st.error("Unable to analyze the image.")
+                st.write(str(error))
 
-def check_image(image):
-    # The AI model predicts the category of the image.
-    predictions = load_model()(image)
+# How it works
+st.divider()
 
-    # Get the prediction with the highest score.
-    best_result = max(predictions, key=lambda x: x["score"])
+st.subheader("How It Works")
 
-    label = best_result["label"].lower()
-    score = best_result["score"]
+col1, col2, col3 = st.columns(3)
 
-    # Convert the model's class name into our website result.
-    if any(word in label for word in ["fake", "ai", "generated", "synthetic"]):
-        result = "FAKE"
-    elif any(word in label for word in ["real", "authentic", "human"]):
-        result = "REAL"
-    else:
-        raise ValueError("The model returned an unknown class label.")
+with col1:
+    st.write("*1. Upload*")
+    st.write("Choose an image from your device.")
 
-    confidence = round(score * 100, 2)
+with col2:
+    st.write("*2. Scan*")
+    st.write("The pretrained AI model examines the image.")
 
-    return result, confidence
+with col3:
+    st.write("*3. Review*")
+    st.write("View the prediction and confidence.")
 
+# Disclaimer
+st.divider()
 
-@app.route("/analyze", methods=["POST"])
-def analyze():
+st.warning(
+    "Disclaimer: TruthLensAI is a student AI project. "
+    "AI predictions may be incorrect, especially for edited "
+    "or compressed images. Confidence is not a guarantee."
+)
 
-    uploaded_image = request.files.get("image")
-
-    if uploaded_image is None or uploaded_image.filename == "":
-        return "Please upload an image."
-
-    try:
-        image = Image.open(uploaded_image).convert("RGB")
-
-        result, confidence = check_image(image)
-
-        # Convert the image into a format that can be shown on the result page.
-        image.thumbnail((600, 600))
-
-        photo_data = BytesIO()
-        image.save(photo_data, format="JPEG")
-        photo = base64.b64encode(photo_data.getvalue()).decode("utf-8")
-
-        return render_template_string(
-            result_page,
-            result=result,
-            confidence=confidence,
-            photo=photo,
-            error=None
-        )
-
-    except Exception as error:
-        return render_template_string(
-            result_page,
-            error="Could not scan this image: " + str(error),
-            result=None,
-            confidence=None,
-            photo=None
-        )
-
-
-@app.route("/")
-def home():
-    return "TruthLensAI Python backend is working!"
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+st.caption("TruthLensAI | Class 12 AI Project")
