@@ -2,14 +2,12 @@ import streamlit as st
 from transformers import pipeline
 from PIL import Image
 
-# Page settings
 st.set_page_config(
     page_title="TruthLensAI",
     page_icon="🔍",
     layout="wide"
 )
 
-# Website design
 st.markdown("""
 <style>
 .stApp {
@@ -28,7 +26,6 @@ h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
-# Website heading
 st.markdown("<h1>TruthLensAI</h1>", unsafe_allow_html=True)
 
 st.markdown(
@@ -40,7 +37,6 @@ st.write(
     "Upload an image to check whether it is AI generated or real."
 )
 
-# Load the AI model
 @st.cache_resource
 def load_model():
     return pipeline(
@@ -48,7 +44,6 @@ def load_model():
         model="Smogy/SMOGY-Ai-images-detector"
     )
 
-# Upload image
 st.subheader("📤 Upload Image")
 
 uploaded_image = st.file_uploader(
@@ -71,7 +66,7 @@ if uploaded_image is not None:
 
                 predictions = model(image)
 
-                # Get the highest model prediction
+        
                 best_result = max(
                     predictions,
                     key=lambda x: x["score"]
@@ -80,7 +75,6 @@ if uploaded_image is not None:
                 label = best_result["label"].lower()
                 confidence = best_result["score"] * 100
 
-                # Display the result
                 if label == "artificial":
 
                     st.markdown(
@@ -108,7 +102,7 @@ if uploaded_image is not None:
                 st.error("Unable to analyze the image.")
                 st.write(str(error))
 
-# How it works
+
 st.divider()
 
 st.subheader("How It Works")
@@ -127,7 +121,7 @@ with col3:
     st.write("*3. Review*")
     st.write("View the prediction and confidence.")
 
-# Disclaimer
+
 st.divider()
 
 st.warning(
